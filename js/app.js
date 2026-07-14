@@ -28,7 +28,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 async function loadTeamsData() {
   try {
-    const response = await fetch('/api/teams');
+    const response = await fetch('data/teams.json');
     teamsData = await response.json();
   } catch (error) {
     console.error('Error loading teams data:', error);
@@ -852,7 +852,7 @@ async function loadFeatureList() {
 
     // Load build vehicles data
     if (!buildVehiclesData) {
-      const vehiclesResponse = await fetch('/api/build-vehicles');
+      const vehiclesResponse = await fetch('data/build_vehicles.json');
       buildVehiclesData = await vehiclesResponse.json();
     }
 

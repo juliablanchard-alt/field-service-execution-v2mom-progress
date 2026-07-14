@@ -1,0 +1,75 @@
+{
+  "last_updated": "2026-07-13T13:37:24.083726",
+  "vehicles": [
+    {
+      "Feature_Freeze__c": null,
+      "Name": "262.12",
+      "Release_Freeze__c": "2026-07-09"
+    },
+    {
+      "Feature_Freeze__c": null,
+      "Name": "262.store.3",
+      "Release_Freeze__c": "2026-07-16"
+    },
+    {
+      "Feature_Freeze__c": null,
+      "Name": "262.13",
+      "Release_Freeze__c": "2026-07-30"
+    },
+    {
+      "Feature_Freeze__c": null,
+      "Name": "262.14",
+      "Release_Freeze__c": "2026-08-06"
+    },
+    {
+      "Feature_Freeze__c": null,
+      "Name": "262.15",
+      "Release_Freeze__c": "2026-08-13"
+    },
+    {
+      "Feature_Freeze__c": null,
+      "Name": "262.16",
+      "Release_Freeze__c": "2026-08-20"
+    },
+    {
+      "Feature_Freeze__c": null,
+      "Name": "264.offCore",
+      "Release_Freeze__c": "2026-07-23"
+    },
+    {
+      "Feature_Freeze__c": null,
+      "Name": "264.LiveAgent",
+      "Release_Freeze__c": "2026-07-31"
+    },
+    {
+      "Feature_Freeze__c": null,
+      "Name": "264.1",
+      "Release_Freeze__c": "2026-08-06"
+    },
+    {
+      "Feature_Freeze__c": "2026-07-23",
+      "Name": "264.internal",
+      "Release_Freeze__c": "2026-08-13"
+    },
+    {
+      "Feature_Freeze__c": null,
+      "Name": "264.2",
+      "Release_Freeze__c": "2026-08-13"
+    },
+    {
+      "Feature_Freeze__c": null,
+      "Name": "264.3",
+      "Release_Freeze__c": "2026-08-20"
+    },
+    {
+      "Feature_Freeze__c": null,
+      "Name": "264.4",
+      "Release_Freeze__c": "2026-08-27"
+    },
+    {
+      "Feature_Freeze__c": null,
+      "Name": "264.5",
+      "Release_Freeze__c": "2026-09-17"
+    }
+  ]
+}

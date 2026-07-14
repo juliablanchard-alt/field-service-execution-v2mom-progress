@@ -1,0 +1,120 @@
+{
+  "teams": [
+    {
+      "name": "FSL - Asset - 360",
+      "product_owner": "Nishant Sharma"
+    },
+    {
+      "name": "FSL - Core - Foundations",
+      "product_owner": "Sandeep Kotresh"
+    },
+    {
+      "name": "FSL - Foundation - Apps",
+      "product_owner": "Neerja Rewal"
+    },
+    {
+      "name": "FSL - Foundation - Atlas",
+      "product_owner": "Tushar Sharma"
+    },
+    {
+      "name": "FSL - Foundation - Corecodiles",
+      "product_owner": "Niv Garber"
+    },
+    {
+      "name": "FSL - Operations - Intelligence",
+      "product_owner": "Tushar Sharma"
+    },
+    {
+      "name": "FSL - Resource - Dispatch Console",
+      "product_owner": "Yulia Libster"
+    },
+    {
+      "name": "FSL - Resource - Scheduling Hawks",
+      "product_owner": "Itay Sagiv"
+    },
+    {
+      "name": "FSL - Resource - Scheduling Intelligence",
+      "product_owner": "Dori Nahmias"
+    },
+    {
+      "name": "FSL - Resource - Scheduling Orcas",
+      "product_owner": "Niv Garber"
+    },
+    {
+      "name": "FSL - Resource - Scheduling Platform",
+      "product_owner": "Dori Nahmias"
+    },
+    {
+      "name": "FSL - Talpiot - Dispatch Console",
+      "product_owner": "Yulia Libster"
+    },
+    {
+      "name": "Missionforce-Samurais",
+      "product_owner": "Pradeep Kadime"
+    },
+    {
+      "name": "MomentumForce",
+      "product_owner": "Amit Mizrahi"
+    },
+    {
+      "name": "Optimization Engineering",
+      "product_owner": "Dori Nahmias"
+    },
+    {
+      "name": "SFS Core Scheduler",
+      "product_owner": "Nishant Sharma"
+    },
+    {
+      "name": "SFS Frontline AI",
+      "product_owner": "Nitasha Walia"
+    },
+    {
+      "name": "SFS Mobile AGX",
+      "product_owner": "Will Carpenter"
+    },
+    {
+      "name": "SFS Mobile Assets",
+      "product_owner": "Sharon Adler"
+    },
+    {
+      "name": "SFS Mobile Comms and Search",
+      "product_owner": "Kara Carreri"
+    },
+    {
+      "name": "SFS Mobile Core Experience",
+      "product_owner": "Gilad Katz"
+    },
+    {
+      "name": "SFS Mobile Location and DC",
+      "product_owner": "Sharon Adler"
+    },
+    {
+      "name": "SFS Mobile Services",
+      "product_owner": "Nitasha Walia"
+    },
+    {
+      "name": "SFS Quality Enablement",
+      "product_owner": "Andrew Little"
+    },
+    {
+      "name": "SFS - WFM - Worker - Experience",
+      "product_owner": "Tushar Sharma"
+    },
+    {
+      "name": "Team-WFM-Capacity-Planning",
+      "product_owner": "Mike Cliffe"
+    },
+    {
+      "name": "Team-WFM-Foundation",
+      "product_owner": "Mike Cliffe"
+    },
+    {
+      "name": "Team-WFM-ML-Foundations",
+      "product_owner": "Mike Cliffe"
+    },
+    {
+      "name": "Team-WFM-Workloads-Forecasting",
+      "product_owner": "VARSHA CHALAMALASETTY"
+    }
+  ]
+}
