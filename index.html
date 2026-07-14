@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Field Service Execution and V2MOM Progress</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    /* V2MOM overrides — loaded inline to bypass static file cache */
+
+    /* 1. Scoreboard cards — top border only */
+    .v2mom-sb-card {
+      border: none;
+      border-top: 3px solid #e5e7eb;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+    }
+    .v2mom-sb-value { font-weight: 800; }
+
+    /* 2. Scoreboard row — side gaps */
+    .v2mom-sb-grid { gap: 10px; padding: 0 2px; margin: 0 0 1.25rem; }
+
+    /* 3. Filter bar — white rounded container */
+    .v2mom-filterbar {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .v2mom-fb-row2 { margin-top: 0; }
+
+    /* 4. Obstacles — no background */
+    .v2mom-obstacles { background: none; background-color: transparent; }
+
+    /* 5. Method description — no background */
+    .v2mom-method-desc {
+      background: none;
+      background-color: transparent;
+      border-left: 3px solid #3b5fc0;
+      padding-left: 16px;
+    }
+
+    /* chips */
+    .v2mom-chip { padding: 6px 16px 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 500; }
+
+    /* obstacle pills - styles in main CSS */
+
+    /* empty quarter oval */
+    .q-oval { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid #d1d5db; color: #9ca3af; font-size: 11px; }
+
+    /* KANBAN KPI CARDS - INLINE TO BYPASS CACHE */
+    #kanban-kpi-cards {
+      display: flex !important;
+      flex-wrap: nowrap !important;
+      flex-direction: row !important;
+      overflow-x: auto !important;
+      background: #f8f9fa !important;
+      border: none !important;
+      border-radius: 12px !important;
+      margin: 12px 16px !important;
+      padding: 0 !important;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08) !important;
+    }
+    .pdlc-kpi-card {
+      flex: 1 !important;
+      min-width: 0 !important;
+      padding: 20px 12px !important;
+      text-align: center !important;
+      background: #ffffff !important;
+      border-right: none !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 6px !important;
+      white-space: nowrap !important;
+    }
+    .pdlc-kpi-card:first-child { border-radius: 12px 0 0 12px !important; }
+    .pdlc-kpi-card:last-child { border-radius: 0 12px 12px 0 !important; }
+    .pdlc-kpi-num {
+      font-size: 2.5rem !important;
+      font-weight: 700 !important;
+      line-height: 1 !important;
+      letter-spacing: -0.02em !important;
+    }
+    .pdlc-kpi-label {
+      font-size: 0.65rem !important;
+      font-weight: 700 !important;
+      text-transform: uppercase !important;
+      letter-spacing: 0.03em !important;
+      color: #6b7280 !important;
+      white-space: nowrap !important;
+      margin-top: 2px !important;
+    }
+
+    /* KANBAN BOARD HORIZONTAL SCROLL FIX - INLINE TO BYPASS CACHE */
+    #boardContainer {
+      overflow-x: auto !important;
+      width: 100% !important;
+    }
+    .sl-wrap {
+      overflow-x: auto !important;
+      overflow-y: hidden !important;
+    }
+  </style>
+  <script>
+    // Force light theme to match source dashboard
+    (function(){
+      localStorage.removeItem("theme");
+      document.documentElement.setAttribute("data-theme", "light");
+      if (document.body) {
+        document.body.style.background = "#f3f4f6";
+      }
+    })()
+  </script>
+</head>
+<body>
+<div class="app-root">
+  <header class="app-header">
+    <div class="header-content">
+      <div class="header-title-row">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" class="header-icon"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <h1>Field Service Execution and V2MOM Progress</h1>
+      </div>
+      <p class="header-subtitle">Field Service · FY27 V2MOM Execution Tracker</p>
+    </div>
+  </header>
+
+  <!-- Tab bar -->
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="appSwitchTab('kanban')">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="12" rx="1"/></svg>
+      Kanban
+    </button>
+    <button class="tab-btn" onclick="appSwitchTab('execution')">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/><path d="M12 12h.01M12 16h.01"/></svg>
+      Execution
+    </button>
+    <button class="tab-btn" onclick="appSwitchTab('list')">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+      Monthly Releases
+    </button>
+    <button class="tab-btn" onclick="appSwitchTab('gusmap'); requestAnimationFrame(function(){ requestAnimationFrame(drawGusmapSnake); });">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h4"/><path d="M15 20h4a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-4"/><path d="M12 4v16"/><path d="M9 8H5m4 4H5m4 4H5"/><path d="M15 8h4m-4 4h4m-4 4h4"/></svg>
+      GUS Field Mapping
+    </button>
+    <button class="tab-btn" onclick="appSwitchTab('v2mom')">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 14l2 2 4-4"/></svg>
+      V2MOM
+    </button>
+  </div>
+
+  <!-- V2MOM Tab -->
+  <div id="tab-v2mom" class="tab-content">
+    <div class="v2mom-layout">
+      <div class="v2mom-main">
+        <div class="v2mom-container">
+          <div class="v2mom-scoreboard" id="v2mom-scoreboard">
+            <div class="v2mom-score-loading">
+              <div class="spinner-ring"></div>
+              <span>Loading V2MOM…</span>
+            </div>
+          </div>
+          <div class="v2mom-filterbar" id="v2mom-filterbar" style="display:none">
+            <!-- Filters will be populated by JavaScript -->
+          </div>
+          <div id="v2mom-methods" class="v2mom-methods"></div>
+        </div>
+      </div>
+
+      <div class="v2mom-sidebar">
+        <div class="v2mom-sb-section-label">ADMIN</div>
+        <button class="v2mom-sb-tool-btn" data-tool="sync" onclick="syncFromGoogleSheet()" title="Sync from Google Sheets">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          <span>Sync Source</span>
+        </button>
+        <button class="v2mom-sb-tool-btn" data-tool="import" onclick="openImportModal()" title="Import data">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Import</span>
+        </button>
+        <div class="v2mom-sb-divider"></div>
+        <div class="v2mom-sb-section-label">TOOLS</div>
+        <button class="v2mom-sb-tool-btn" data-tool="actions" onclick="openSidePanel('actions')" title="Action Items">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+          <span>Actions</span>
+        </button>
+        <button class="v2mom-sb-tool-btn" data-tool="accountability" onclick="openSidePanel('accountability')" title="Owner Accountability">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          <span>Accountability</span>
+        </button>
+        <button class="v2mom-sb-tool-btn" data-tool="summary" onclick="openSidePanel('summary')" title="Executive Summary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+          <span>Summary</span>
+        </button>
+        <button class="v2mom-sb-tool-btn" data-tool="obstacles" onclick="openSidePanel('obstacles')" title="Obstacles & Risks">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span>Risks</span>
+        </button>
+        <button class="v2mom-sb-tool-btn" data-tool="history" onclick="openSidePanel('history')" title="Update History">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span>History</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Side panel overlay -->
+    <div id="side-panel-overlay" onclick="closeSidePanel()"></div>
+
+    <!-- Side panel drawer -->
+    <div id="side-panel" role="dialog" aria-modal="true">
+      <div class="side-panel-header">
+        <div>
+          <div class="side-panel-title" id="side-panel-title"></div>
+          <div class="side-panel-subtitle" id="side-panel-subtitle"></div>
+        </div>
+        <button class="drawer-close-btn" onclick="closeSidePanel()" aria-label="Close">
+          <svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+        </button>
+      </div>
+      <div class="side-panel-body" id="side-panel-body"></div>
+    </div>
+  </div>
+
+  <!-- Execution Tab -->
+  <div id="tab-execution" class="tab-content execution-tab-content">
+    <!-- Filter Bar -->
+    <div id="execution-filter-bar" class="kb-filter-bar" style="display:none">
+      <div class="kb-filter-pills">
+        <div class="kb-filter-group kb-filter-portfolio-group">
+          <label class="kb-filter-label">Portfolio</label>
+          <select id="exec-filter-portfolio" class="kb-filter-select kb-filter-portfolio"></select>
+        </div>
+        <span class="kb-filter-divider"></span>
+        <div class="kb-filter-group">
+          <label class="kb-filter-label">Programs</label>
+          <select id="exec-filter-program" class="kb-filter-select"><option value="">All Programs</option></select>
+        </div>
+        <div class="kb-filter-group">
+          <label class="kb-filter-label">Health</label>
+          <select id="exec-filter-health" class="kb-filter-select"><option value="">All Health</option></select>
+        </div>
+        <div class="kb-filter-group">
+          <label class="kb-filter-label">Status</label>
+          <select id="exec-filter-status" class="kb-filter-select"><option value="">All Status</option></select>
+        </div>
+        <div class="kb-filter-group">
+          <label class="kb-filter-label">Teams</label>
+          <select id="exec-filter-team" class="kb-filter-select"><option value="">All Teams</option></select>
+        </div>
+        <div class="kb-filter-group">
+          <label class="kb-filter-label">PMs</label>
+          <select id="exec-filter-pm" class="kb-filter-select"><option value="">All PMs</option></select>
+        </div>
+        <div class="kb-filter-group">
+          <label class="kb-filter-label">Release</label>
+          <select id="exec-filter-release" class="kb-filter-select"><option value="">All Releases</option></select>
+        </div>
+        <span class="kb-filter-divider"></span>
+        <div class="kb-filter-group">
+          <label class="kb-filter-label">View</label>
+          <div id="exec-view-toggle" class="exec-view-toggle">
+            <button class="exec-view-btn active" data-view="projects">Projects</button>
+            <button class="exec-view-btn" data-view="epics">Epics</button>
+            <button class="exec-view-btn" data-view="both">Both</button>
+          </div>
+        </div>
+        <button class="kb-filter-clear" onclick="clearExecutionFilters()">✕ Clear</button>
+      </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div id="execution-summary-cards" class="execution-summary-cards" style="display:none">
+      <div id="execution-summary-programs" class="exec-summary-card"></div>
+      <div id="execution-summary-projects" class="exec-summary-card"></div>
+      <div id="execution-summary-epics" class="exec-summary-card"></div>
+    </div>
+
+    <!-- KPI Strip -->
+    <div id="execution-kpi-strip" class="execution-kpi-strip" style="display:none">
+      <div id="execution-kpi-cards"></div>
+    </div>
+
+    <!-- Execution Table -->
+    <div id="execution-table-container" style="padding:0 18px 24px;">
+      <div id="execution-table-wrap" class="exec-table-wrap" style="display:none">
+        <div class="table-controls">
+          <a href="#" id="exec-expand-all-toggle" class="table-control-link">Expand All</a>
+        </div>
+        <table id="execution-table" class="exec-table">
+          <colgroup>
+            <col class="col-program" style="width: 360px;">
+            <col class="col-epic-project" style="width: 200px;">
+            <col class="col-team" style="width: 185px;">
+            <col class="col-owner" style="width: 150px;">
+            <col class="col-sprint-release" style="width: 80px;">
+            <col class="col-pct-done" style="width: 110px;">
+            <col class="col-health" style="width: 100px;">
+            <col class="col-last-updated" style="width: 95px;">
+          </colgroup>
+          <thead>
+            <tr>
+              <th class="exec-th col-program" onclick="sortExecutionTable('program')">
+                <span>Program</span>
+                <svg class="sort-icon" viewBox="0 0 12 12" width="10" height="10"><path d="M6 3l3 4H3z" fill="currentColor"/></svg>
+              </th>
+              <th class="exec-th col-epic-project" onclick="sortExecutionTable('epic')">
+                <span>Epic / Project</span>
+                <svg class="sort-icon" viewBox="0 0 12 12" width="10" height="10"><path d="M6 3l3 4H3z" fill="currentColor"/></svg>
+              </th>
+              <th class="exec-th col-team" onclick="sortExecutionTable('team')">
+                <span>Team</span>
+                <svg class="sort-icon" viewBox="0 0 12 12" width="10" height="10"><path d="M6 3l3 4H3z" fill="currentColor"/></svg>
+              </th>
+              <th class="exec-th col-owner" onclick="sortExecutionTable('owner')">
+                <span>Owner</span>
+                <svg class="sort-icon" viewBox="0 0 12 12" width="10" height="10"><path d="M6 3l3 4H3z" fill="currentColor"/></svg>
+              </th>
+              <th class="exec-th col-sprint-release" onclick="sortExecutionTable('sprint')">
+                <span>Release</span>
+                <svg class="sort-icon" viewBox="0 0 12 12" width="10" height="10"><path d="M6 3l3 4H3z" fill="currentColor"/></svg>
+              </th>
+              <th class="exec-th col-pct-done" onclick="sortExecutionTable('progress')">
+                <span>% Done</span>
+                <svg class="sort-icon" viewBox="0 0 12 12" width="10" height="10"><path d="M6 3l3 4H3z" fill="currentColor"/></svg>
+              </th>
+              <th class="exec-th col-health" onclick="sortExecutionTable('health')">
+                <span>Health</span>
+                <svg class="sort-icon" viewBox="0 0 12 12" width="10" height="10"><path d="M6 3l3 4H3z" fill="currentColor"/></svg>
+              </th>
+              <th class="exec-th col-last-updated" onclick="sortExecutionTable('updated')">
+                <span>Updated</span>
+                <svg class="sort-icon" viewBox="0 0 12 12" width="10" height="10"><path d="M6 3l3 4H3z" fill="currentColor"/></svg>
+              </th>
+            </tr>
+          </thead>
+          <tbody id="execution-table-body">
+            <!-- Rows populated by JavaScript -->
+          </tbody>
+        </table>
+      </div>
+      <div id="execution-loading" style="text-align:center;padding:3rem;color:#9ca3af;">
+        <div class="spinner-ring" style="margin:0 auto 1rem;"></div>
+        <p>Loading execution data…</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kanban Tab -->
+  <div id="tab-kanban" class="tab-content kanban-tab-content active">
+    <!-- Filter Bar -->
+    <div id="kanban-filter-bar" class="kb-filter-bar" style="display:none">
+      <div class="kb-filter-pills" style="display:flex;gap:0.4rem;flex-wrap:nowrap;align-items:flex-end;overflow-x:auto;">
+        <div class="kb-filter-group kb-filter-portfolio-group">
+          <label class="kb-filter-label">Portfolio</label>
+          <select id="filter-portfolio" class="kb-filter-select kb-filter-portfolio"></select>
+        </div>
+        <span class="kb-filter-divider" style="border-left:2px solid #e5e7eb;height:28px;margin-bottom:2px;"></span>
+        <div class="kb-filter-group">
+          <label class="kb-filter-label">Programs</label>
+          <select id="filter-program" class="kb-filter-select"><option value="">All Programs</option></select>
+        </div>
+        <div class="kb-filter-group">
+          <label class="kb-filter-label">Phases</label>
+          <select id="filter-phase" class="kb-filter-select"><option value="">All Phases</option></select>
+        </div>
+        <div class="kb-filter-group">
+          <label class="kb-filter-label">Health</label>
+          <select id="filter-health" class="kb-filter-select"><option value="">All Health</option></select>
+        </div>
+        <div class="kb-filter-group">
+          <label class="kb-filter-label">Status</label>
+          <select id="filter-status" class="kb-filter-select"><option value="">All Status</option></select>
+        </div>
+        <div class="kb-filter-group">
+          <label class="kb-filter-label">Teams</label>
+          <select id="filter-team" class="kb-filter-select"><option value="">All Teams</option></select>
+        </div>
+        <div class="kb-filter-group">
+          <label class="kb-filter-label">PMs</label>
+          <select id="filter-pm" class="kb-filter-select"><option value="">All PMs</option></select>
+        </div>
+        <button class="kb-filter-clear" onclick="clearKanbanFilters()">✕ Clear</button>
+      </div>
+    </div>
+
+    <!-- KPI Strip -->
+    <div id="kanban-kpi-strip" class="kanban-kpi-strip" style="display:none">
+      <div class="sb-row" id="kanban-kpi-cards" style="display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;margin-bottom:1.5rem;"></div>
+    </div>
+
+    <!-- Tier Legend -->
+    <div class="kb-tier-legend" style="display:flex;align-items:center;gap:1rem;margin-bottom:1rem;font-size:0.875rem;color:#6b7280;">
+      <span style="font-weight:600;">TIER KEY:</span>
+      <span style="display:flex;align-items:center;gap:0.25rem;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#ef4444;"></span>Tier 1 — Major Release</span>
+      <span style="display:flex;align-items:center;gap:0.25rem;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#f97316;"></span>Tier 2 — Medium</span>
+      <span style="display:flex;align-items:center;gap:0.25rem;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#22c55e;"></span>Tier 3 — Standard</span>
+    </div>
+
+    <!-- Loading -->
+    <div id="kanban-loading" style="display:flex;align-items:center;gap:10px;padding:2rem;">
+      <div class="spinner-ring"></div><span>Loading board…</span>
+    </div>
+
+    <!-- Board Container -->
+    <div id="boardContainer" style="display:none !important;overflow-x:auto !important;overflow-y:visible !important;padding-bottom:1rem;max-width:100vw !important;"></div>
+  </div>
+
+  <!-- Feature List Tab -->
+  <div id="tab-list" class="tab-content">
+    <div class="fl-outer" style="padding: 30px 1.5rem 1.5rem 1.5rem;">
+      <div class="fl-bar" style="display: flex; gap: 1rem; align-items: center; margin-bottom: 1.5rem;">
+        <input id="fl-search" class="fl-search" type="text" placeholder="Search features..." oninput="filterList()" style="width: 670px; height: 35px; padding: 0 1rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.875rem;">
+        <select id="fl-program" class="fl-select" onchange="filterList()" style="min-width: 200px; height: 35px; padding: 0 2.5rem 0 1rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.875rem; background: white; appearance: none; background-image: url('data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'12\' height=\'12\' viewBox=\'0 0 12 12\'%3E%3Cpath fill=\'%236b7280\' d=\'M6 9L1 4h10z\'/%3E%3C/svg%3E'); background-repeat: no-repeat; background-position: right 1rem center; cursor: pointer;"><option value="">All Programs</option></select>
+        <select id="fl-pm" class="fl-select" onchange="filterList()" style="min-width: 180px; height: 35px; padding: 0 2.5rem 0 1rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.875rem; background: white; appearance: none; background-image: url('data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'12\' height=\'12\' viewBox=\'0 0 12 12\'%3E%3Cpath fill=\'%236b7280\' d=\'M6 9L1 4h10z\'/%3E%3C/svg%3E'); background-repeat: no-repeat; background-position: right 1rem center; cursor: pointer;"><option value="">All PMs</option></select>
+        <select id="fl-health" class="fl-select" onchange="filterList()" style="min-width: 160px; height: 35px; padding: 0 2.5rem 0 1rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.875rem; background: white; appearance: none; background-image: url('data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'12\' height=\'12\' viewBox=\'0 0 12 12\'%3E%3Cpath fill=\'%236b7280\' d=\'M6 9L1 4h10z\'/%3E%3C/svg%3E'); background-repeat: no-repeat; background-position: right 1rem center; cursor: pointer;"><option value="">All Health</option></select>
+        <span id="fl-count" class="fl-count" style="font-weight: 600; color: #6b7280; font-size: 0.875rem; white-space: nowrap;"></span>
+      </div>
+      <div id="list-loading" class="fl-loading" style="display: flex; align-items: center; gap: 1rem; padding: 2rem;">
+        <div class="spinner-ring"></div><span>Loading features…</span>
+      </div>
+      <div id="listContainer" class="feature-list-table-wrap" style="display:none;">
+        <table class="fl-table" style="width: 100%; table-layout: fixed; border-collapse: collapse; background: white; border: 1px solid #e5e7eb;">
+          <colgroup>
+            <col style="width: 300px">  <!-- PROJECT / EPIC -->
+            <col style="width: 95px">   <!-- HEALTH — fits "Not Started" -->
+            <col style="width: 150px">  <!-- PM OWNER — stacked, no truncation -->
+            <col style="width: 180px">  <!-- TEAM — stacked, no truncation -->
+            <col style="width: 155px">  <!-- MONTHLY VEHICLE -->
+            <col style="width: 130px">  <!-- V2MOM ALIGNMENT -->
+          </colgroup>
+          <thead style="position: sticky; top: 0; background: #f9fafb; z-index: 10;">
+            <tr style="background: #f9fafb; border-bottom: 2px solid #e5e7eb;">
+              <th style="padding: 0.75rem 1rem; text-align: left; font-weight: 600; font-size: 0.7rem; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; background: #f9fafb;">PROJECT / EPIC</th>
+              <th style="padding: 0.75rem 1rem; text-align: left; font-weight: 600; font-size: 0.7rem; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; background: #f9fafb;">HEALTH</th>
+              <th style="padding: 0.75rem 1rem; text-align: left; font-weight: 600; font-size: 0.7rem; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; background: #f9fafb;">PM OWNER</th>
+              <th style="padding: 0.75rem 1rem; text-align: left; font-weight: 600; font-size: 0.7rem; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; background: #f9fafb;">TEAM</th>
+              <th style="padding: 0.75rem 1rem; text-align: left; font-weight: 600; font-size: 0.7rem; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; background: #f9fafb;">MONTHLY VEHICLE</th>
+              <th style="padding: 0.75rem 1rem; text-align: left; font-weight: 600; font-size: 0.7rem; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; background: #f9fafb;">V2MOM ALIGNMENT</th>
+            </tr>
+          </thead>
+          <tbody id="fl-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── GUS Field Mapping tab ── -->
+  <div id="tab-gusmap" class="tab-content gusmap-tab">
+    <div class="gusmap-header">
+      <div class="gusmap-header-inner">
+        <div class="gusmap-title-row">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="rgb(59, 95, 192)" stroke-width="1.8"><path d="M9 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h4"/><path d="M15 20h4a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-4"/><path d="M12 4v16"/><path d="M9 8H5m4 4H5m4 4H5"/><path d="M15 8h4m-4 4h4m-4 4h4"/></svg>
+          <h2>Process Flow &amp; GUS Field Mapping — Field Service</h2>
+        </div>
+        <p class="gusmap-subtitle">A complete reference for each stage of the Field Service Agentic PDLC — what happens, who owns it, and exactly which GUS fields to update.</p>
+      </div>
+    </div>
+
+    <div class="gusmap-body" style="position:relative;">
+      <svg id="gusmap-snake-svg" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1;" aria-hidden="true"></svg>
+
+      <!-- ─── ROW 1: PHASE 0 + 1 ──────────────────────────────────────────── -->
+      <div class="gusmap-row gusmap-row-1">
+        <div class="gusmap-cards-row">
+
+      <!-- ─── PHASE 0 ─────────────────────────────────────────────────────── -->
+      <div class="gusmap-phase-card">
+        <div class="gusmap-phase-bubble gusmap-bubble-0">0</div>
+        <div class="gusmap-phase-top">
+          <div class="gusmap-phase-meta">
+            <span class="gusmap-phase-label">Ideation &amp; Prioritization</span>
+            <div class="gusmap-tags">
+              <span class="gusmap-tag gusmap-tag-role">PM</span>
+              <span class="gusmap-tag gusmap-tag-cadence">Continuous</span>
+              <span class="gusmap-tag gusmap-tag-object">Portfolio</span>
+              <span class="gusmap-tag gusmap-tag-object">Program</span>
+            </div>
+          </div>
+        </div><!-- end gusmap-phase-top -->
+        <div class="gusmap-phase-content">
+          <div class="gusmap-activities">
+            <div class="gusmap-section-label">Key Activities</div>
+            <ul class="gusmap-activity-list">
+              <li>Identify Investment Themes (Portfolios/Programs)</li>
+              <li>Generate Preliminary Feature List (Projects)</li>
+            </ul>
+          </div>
+          <div class="gusmap-steps">
+
+            <div class="gusmap-step">
+              <div class="gusmap-step-header">
+                <span class="gusmap-step-num">Step 1</span>
+                <span class="gusmap-step-title">Create Portfolio</span>
+              </div>
+              <div class="gusmap-fields">
+                <div class="gusmap-field-row">
+                  <span class="gusmap-field-name">Portfolio Name</span>
+                  <span class="gusmap-field-value gusmap-field-example">e.g., &ldquo;264 Field Service Mobile&rdquo;</span>
+                </div>
+                <div class="gusmap-field-row">
+                  <span class="gusmap-field-name">Parent Cloud</span>
+                  <span class="gusmap-field-value">Field Service</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="gusmap-step">
+              <div class="gusmap-step-header">
+                <span class="gusmap-step-num">Step 2</span>
+                <span class="gusmap-step-title">Create Program</span>
+              </div>
+              <div class="gusmap-fields">
+                <div class="gusmap-field-row"><span class="gusmap-field-name">Program Name</span><span class="gusmap-field-value">Investment theme or feature bucket</span></div>
+                <div class="gusmap-field-row"><span class="gusmap-field-name">Program Owner</span><span class="gusmap-field-value">PM</span></div>
+                <div class="gusmap-field-row"><span class="gusmap-field-name">Program Manager</span><span class="gusmap-field-value">TPM</span></div>
+                <div class="gusmap-field-row"><span class="gusmap-field-name">Engineering Lead</span><span class="gusmap-field-value">Assigned SWE Lead</span></div>
+                <div class="gusmap-field-row"><span class="gusmap-field-name">Program Stage</span><span class="gusmap-field-value"><span class="gusmap-field-pill gusmap-pill-gray">Not Started</span></span></div>
+                <div class="gusmap-field-row"><span class="gusmap-field-name">Program Goals</span><span class="gusmap-field-value">Goal of the program/theme</span></div>
+                <div class="gusmap-field-row"><span class="gusmap-field-name">Program Summary</span><span class="gusmap-field-value">Description</span></div>
+                <div class="gusmap-field-row"><span class="gusmap-field-name">Parent Cloud</span><span class="gusmap-field-value">Field Service</span></div>
+              </div>
+            </div>
+
+            <div class="gusmap-step">
+              <div class="gusmap-step-header">
+                <span class="gusmap-step-num">Step 3</span>
+                <span class="gusmap-step-title">Prioritize</span>
+              </div>
+              <div class="gusmap-fields">
+                <div class="gusmap-field-row">
+                  <span class="gusmap-field-name gusmap-field-wa">[WA] Subject Prefix</span>
+                  <span class="gusmap-field-value">Priority P0 / P1 / P2</span>
+                </div>
+                <div class="gusmap-field-row">
+                  <span class="gusmap-field-name">Program Health</span>
+                  <span class="gusmap-field-value">
+                    <span class="gusmap-field-pill gusmap-pill-blue">In Progress</span>
+                    <span class="gusmap-field-pill gusmap-pill-yellow">On Hold</span>
+                    <span class="gusmap-field-pill gusmap-pill-red">Blocked</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── PHASE 1 ─────────────────────────────────────────────────────── -->
+      <div class="gusmap-phase-card">
+        <div class="gusmap-phase-bubble gusmap-bubble-1">1</div>
+        <div class="gusmap-phase-top">
+          <div class="gusmap-phase-meta">
+            <span class="gusmap-phase-label">Discovery &amp; Prototyping</span>
+            <div class="gusmap-tags">
+              <span class="gusmap-tag gusmap-tag-role">AI POD STL</span>
+              <span class="gusmap-tag gusmap-tag-role">PM</span>
+              <span class="gusmap-tag gusmap-tag-cadence">2 Weeks</span>
+              <span class="gusmap-tag gusmap-tag-object">Project</span>
+              <span class="gusmap-tag gusmap-tag-object">Epic</span>
+            </div>
+          </div>
+        </div><!-- end gusmap-phase-top -->
+        <div class="gusmap-phase-content">
+          <div class="gusmap-activities">
+            <div class="gusmap-section-label">Key Activities</div>
+            <ul class="gusmap-activity-list">
+              <li>Feature classification (Tier 1, 2, 3)</li>
+              <li>Recorded demo</li>
+              <li>Working prototype</li>
+              <li>Product Business Doc (PBD)</li>
+            </ul>
+          </div>
+          <div class="gusmap-steps">
+
+            <div class="gusmap-step">
+              <div class="gusmap-step-header">
+                <span class="gusmap-step-num">Step 1</span>
+                <span class="gusmap-step-title">Create Project</span>
+              </div>
+              <div class="gusmap-fields">
+                <div class="gusmap-field-row"><span class="gusmap-field-name">Project Name</span><span class="gusmap-field-value">Feature name</span></div>
+                <div class="gusmap-field-row"><span class="gusmap-field-name">Program</span><span class="gusmap-field-value">Link to parent Program</span></div>
+                <div class="gusmap-field-row"><span class="gusmap-field-name">Cloud Portfolio</span><span class="gusmap-field-value gusmap-field-example">e.g., 264 Field Service Mobile</span></div>
+                <div class="gusmap-field-row"><span class="gusmap-field-name">Product Owner</span><span class="gusmap-field-value">Assigned PM</span></div>
+                <div class="gusmap-field-row"><span class="gusmap-field-name">Project Summary</span><span class="gusmap-field-value">Description</span></div>
+                <div class="gusmap-field-row"><span class="gusmap-field-name">Architectural Lead</span><span class="gusmap-field-value">Assigned SWE</span></div>
+                <div class="gusmap-field-row"><span class="gusmap-field-name">UX Lead</span><span class="gusmap-field-value">UX AI POD Member</span></div>
+                <div class="gusmap-field-row"><span class="gusmap-field-name">CX Lead</span><span class="gusmap-field-value">CX AI POD Member</span></div>
+                <div class="gusmap-field-row"><span class="gusmap-field-name">RI Lead</span><span class="gusmap-field-value">Strategy AI POD Member</span></div>
+                <div class="gusmap-field-row"><span class="gusmap-field-name">Target (Patch)</span><span class="gusmap-field-value">Targeted build</span></div>
+                <div class="gusmap-field-row"><span class="gusmap-field-name">End Date</span><span class="gusmap-field-value">Month of release</span></div>
+                <div class="gusmap-field-row"><span class="gusmap-field-name">Product Business Doc<br><span class="gusmap-field-api">DFW_Document_Design_URL__c</span></span><span class="gusmap-field-value">Google Doc link</span></div>
+                <div class="gusmap-field-row">
+                  <span class="gusmap-field-name gusmap-field-wa">[WA] Project Health</span>
+                  <span class="gusmap-field-value"><span class="gusmap-field-pill gusmap-pill-gray">Not Started</span></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="gusmap-step">
+              <div class="gusmap-step-header">
+                <span class="gusmap-step-num">Step 2</span>
+                <span class="gusmap-step-title">Initiate Epic</span>
+              </div>
+              <div class="gusmap-fields">
+                <div class="gusmap-field-row">
+                  <span class="gusmap-field-name gusmap-field-api">Epic_Phase__c</span>
+                  <span class="gusmap-field-value">
+                    <span class="gusmap-field-pill gusmap-pill-blue">Initiate</span>
+                    <span class="gusmap-caution"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Subject to Change — Epic Phase options for Field Service are being configured</span>
+                  </span>
+                </div>
+                <div class="gusmap-field-row"><span class="gusmap-field-name">Development Lead</span><span class="gusmap-field-value">SWE AI POD Member</span></div>
+                <div class="gusmap-field-row"><span class="gusmap-field-name gusmap-field-api">CX_Lead__c</span><span class="gusmap-field-value">CX AI POD Member</span></div>
+                <div class="gusmap-field-row"><span class="gusmap-field-name gusmap-field-api">UX_Lead__c</span><span class="gusmap-field-value">UX AI POD Member</span></div>
+                <div class="gusmap-field-row"><span class="gusmap-field-name gusmap-field-api">RI_Lead__c</span><span class="gusmap-field-value">Strategy AI POD Member</span></div>
+              </div>
+            </div>
+
+            <div class="gusmap-step">
+              <div class="gusmap-step-header">
+                <span class="gusmap-step-num">Step 3</span>
+                <span class="gusmap-step-title">Submit for LT Review</span>
+              </div>
+              <div class="gusmap-fields">
+                <div class="gusmap-field-row">
+                  <span class="gusmap-field-name gusmap-field-api">Epic_Phase__c</span>
+                  <span class="gusmap-field-value">
+                    <span class="gusmap-field-pill gusmap-pill-purple">Transition</span>
+                    <span class="gusmap-caution"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Subject to Change</span>
+                  </span>
+                </div>
+                <div class="gusmap-field-row"><span class="gusmap-field-name">Deliverables</span><span class="gusmap-field-value">Clone doc &amp; update Phase-1 deliverables</span></div>
+                <div class="gusmap-field-row">
+                  <span class="gusmap-field-name gusmap-field-wa">[WA] Project Summary</span>
+                  <span class="gusmap-field-value">Update with Tier 1/2/3 classification</span>
+                </div>
+              </div>
+              <div class="gusmap-decision-block">
+                <div class="gusmap-decision-label">LT Decision</div>
+                <div class="gusmap-decision-rows">
+                  <div class="gusmap-decision-row gusmap-decision-approved">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+                    <span class="gusmap-decision-outcome">Approved</span>
+                    <span class="gusmap-decision-arrow">→</span>
+                    <span class="gusmap-field-name gusmap-field-api">Epic_Phase__c</span>
+                    <span class="gusmap-field-pill gusmap-pill-green">Execute</span>
+                    <span class="gusmap-caution"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Subject to Change</span>
+                  </div>
+                  <div class="gusmap-decision-row gusmap-decision-rejected">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                    <span class="gusmap-decision-outcome">Rejected</span>
+                    <span class="gusmap-decision-arrow">→</span>
+                    <span class="gusmap-field-name gusmap-field-api">Epic_Phase__c</span>
+                    <span class="gusmap-field-pill gusmap-pill-blue">Initiate</span>
+                    <span class="gusmap-caution"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Subject to Change</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+        </div><!-- end gusmap-cards-row -->
+      </div><!-- end gusmap-row 1 -->
+
+      <!-- ─── ROW 2: PHASE 2 + 3 ──────────────────────────────────────────── -->
+      <div class="gusmap-row gusmap-row-2">
+        <div class="gusmap-cards-row">
+
+      <!-- ─── PHASE 2 ─────────────────────────────────────────────────────── -->
+      <div class="gusmap-phase-card">
+        <div class="gusmap-phase-bubble gusmap-bubble-2">2</div>
+        <div class="gusmap-phase-top">
+          <div class="gusmap-phase-meta">
+            <span class="gusmap-phase-label">Productization &amp; GTM Initiation</span>
+            <div class="gusmap-tags">
+              <span class="gusmap-tag gusmap-tag-role">AI POD STL</span>
+              <span class="gusmap-tag gusmap-tag-cadence">3 Weeks (Repeatable)</span>
+              <span class="gusmap-tag gusmap-tag-object">Epic</span>
+            </div>
+          </div>
+        </div><!-- end gusmap-phase-top -->
+        <div class="gusmap-phase-content">
+          <div class="gusmap-activities">
+            <div class="gusmap-section-label">Key Activities</div>
+            <ul class="gusmap-activity-list">
+              <li>Shippable MVP</li>
+              <li>Finalized Architecture direction</li>
+              <li>Finalized UX framework</li>
+              <li>PMM &amp; GTM Plan</li>
+            </ul>
+          </div>
+          <div class="gusmap-steps">
+
+            <div class="gusmap-step">
+              <div class="gusmap-step-header">
+                <span class="gusmap-step-num">Step 1</span>
+                <span class="gusmap-step-title">Start Execution</span>
+              </div>
+              <div class="gusmap-fields">
+                <div class="gusmap-field-row">
+                  <span class="gusmap-field-name">Epic Health</span>
+                  <span class="gusmap-field-value">
+                    <span class="gusmap-field-pill gusmap-pill-gray">Not Started</span>
+                    <span class="gusmap-transition-arrow">→</span>
+                    <span class="gusmap-field-pill gusmap-pill-green">On Track</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="gusmap-step gusmap-step-complete">
+              <div class="gusmap-step-header">
+                <span class="gusmap-step-num gusmap-step-num-complete">&#10003; Completed</span>
+              </div>
+              <div class="gusmap-fields">
+                <div class="gusmap-field-row">
+                  <span class="gusmap-field-name">Epic Health</span>
+                  <span class="gusmap-field-value">
+                    <span class="gusmap-field-pill gusmap-pill-green">On Track</span>
+                    <span class="gusmap-transition-arrow">→</span>
+                    <span class="gusmap-field-pill gusmap-pill-teal">Completed</span>
+                  </span>
+                </div>
+                <div class="gusmap-field-row">
+                  <span class="gusmap-field-name gusmap-field-api">Epic_Phase__c</span>
+                  <span class="gusmap-field-value">
+                    <span class="gusmap-field-pill gusmap-pill-teal">Completed</span>
+                    <span class="gusmap-caution"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Subject to Change</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── PHASE 3 ─────────────────────────────────────────────────────── -->
+      <div class="gusmap-phase-card">
+        <div class="gusmap-phase-bubble gusmap-bubble-3">3</div>
+        <div class="gusmap-phase-top">
+          <div class="gusmap-phase-meta">
+            <span class="gusmap-phase-label">GTM Readiness &amp; Adoption</span>
+            <div class="gusmap-tags">
+              <span class="gusmap-tag gusmap-tag-role">PM</span>
+              <span class="gusmap-tag gusmap-tag-role">UX</span>
+              <span class="gusmap-tag gusmap-tag-role">CX</span>
+              <span class="gusmap-tag gusmap-tag-role">Enablement</span>
+              <span class="gusmap-tag gusmap-tag-cadence">Monthly (Variable)</span>
+              <span class="gusmap-tag gusmap-tag-object">Epic</span>
+            </div>
+          </div>
+        </div><!-- end gusmap-phase-top -->
+        <div class="gusmap-phase-content">
+          <div class="gusmap-activities">
+            <div class="gusmap-section-label">Key Activities</div>
+            <ul class="gusmap-activity-list">
+              <li>PMM GTM plan executed</li>
+              <li>Enablement content published</li>
+              <li>Field enablement complete</li>
+            </ul>
+          </div>
+          <div class="gusmap-steps">
+
+            <div class="gusmap-step">
+              <div class="gusmap-step-header">
+                <span class="gusmap-step-num">Step 1</span>
+                <span class="gusmap-step-title">Release Readiness</span>
+              </div>
+              <div class="gusmap-fields">
+                <div class="gusmap-field-row">
+                  <span class="gusmap-field-pill gusmap-pill-gray">Not Started</span>
+                  <span class="gusmap-field-value gusmap-field-note">Feature shipped, GTM not yet kicked off</span>
+                </div>
+                <div class="gusmap-field-row">
+                  <span class="gusmap-field-pill gusmap-pill-blue">In Progress</span>
+                  <span class="gusmap-field-value gusmap-field-note">GTM / Enablement in flight</span>
+                </div>
+                <div class="gusmap-field-row">
+                  <span class="gusmap-field-pill gusmap-pill-teal">Complete</span>
+                  <span class="gusmap-field-value gusmap-field-note">Release Readiness signed off</span>
+                </div>
+                <div class="gusmap-field-row">
+                  <span class="gusmap-field-name gusmap-field-api">Epic_Phase__c</span>
+                  <span class="gusmap-field-value">
+                    <span class="gusmap-field-pill gusmap-pill-orange">GTM</span>
+                    <span class="gusmap-caution"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Subject to Change</span>
+                  </span>
+                </div>
+              </div>
+              <div class="gusmap-workaround-note">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                <strong>Workaround:</strong> Use the <em>Success Criteria</em> field until Release Readiness is available as a native field.
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+        </div><!-- end gusmap-cards-row -->
+      </div><!-- end gusmap-row 2 -->
+
+      <!-- ─── TIER LIFECYCLE DIFFERENCES ────────────────────────────────── -->
+      <div class="gusmap-tier-block">
+        <div class="gusmap-tier-block-header">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          Tier Lifecycle Differences
+        </div>
+        <div class="gusmap-tier-rows">
+
+          <div class="gusmap-tier-row">
+            <div class="gusmap-tier-badge gusmap-tier-1">Tier 1</div>
+            <div class="gusmap-tier-detail">
+              <div class="gusmap-tier-name">Major Release</div>
+              <div class="gusmap-tier-flow">
+                <span class="gusmap-flow-step">PM Backlog</span><span class="gusmap-flow-arrow">→</span>
+                <span class="gusmap-flow-step">Ready for POD</span><span class="gusmap-flow-arrow">→</span>
+                <span class="gusmap-flow-step">Prototype</span><span class="gusmap-flow-arrow">→</span>
+                <span class="gusmap-flow-step gusmap-flow-lt">Alignment &amp; Inspection</span><span class="gusmap-flow-arrow">→</span>
+                <span class="gusmap-flow-step">Execution</span><span class="gusmap-flow-arrow">→</span>
+                <span class="gusmap-flow-step">Tech Readiness</span><span class="gusmap-flow-arrow">→</span>
+                <span class="gusmap-flow-step gusmap-flow-gtm">GTM/Driving Adoption</span><span class="gusmap-flow-arrow">→</span>
+                <span class="gusmap-flow-step">Final Inspection</span>
+              </div>
+              <div class="gusmap-tier-meta">
+                <span class="gusmap-tier-meta-item"><strong>LT Review:</strong> Required</span>
+                <span class="gusmap-tier-meta-sep">·</span>
+                <span class="gusmap-tier-meta-item"><strong>Duration:</strong> 6–12 months</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="gusmap-tier-row">
+            <div class="gusmap-tier-badge gusmap-tier-2">Tier 2</div>
+            <div class="gusmap-tier-detail">
+              <div class="gusmap-tier-name">Medium Release</div>
+              <div class="gusmap-tier-flow">
+                <span class="gusmap-flow-step">PM Backlog</span><span class="gusmap-flow-arrow">→</span>
+                <span class="gusmap-flow-step">Ready for POD</span><span class="gusmap-flow-arrow">→</span>
+                <span class="gusmap-flow-step">Prototype</span><span class="gusmap-flow-arrow">→</span>
+                <span class="gusmap-flow-step gusmap-flow-lt">Alignment &amp; Inspection</span><span class="gusmap-flow-arrow">→</span>
+                <span class="gusmap-flow-step">Execution</span><span class="gusmap-flow-arrow">→</span>
+                <span class="gusmap-flow-step">Tech Readiness</span><span class="gusmap-flow-arrow">→</span>
+                <span class="gusmap-flow-step gusmap-flow-gtm">GTM/Driving Adoption</span><span class="gusmap-flow-arrow">→</span>
+                <span class="gusmap-flow-step">Final Inspection</span>
+              </div>
+              <div class="gusmap-tier-meta">
+                <span class="gusmap-tier-meta-item"><strong>LT Review:</strong> Required</span>
+                <span class="gusmap-tier-meta-sep">·</span>
+                <span class="gusmap-tier-meta-item"><strong>Duration:</strong> 3–6 months</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="gusmap-tier-row">
+            <div class="gusmap-tier-badge gusmap-tier-3">Tier 3</div>
+            <div class="gusmap-tier-detail">
+              <div class="gusmap-tier-name">Standard Release</div>
+              <div class="gusmap-tier-flow">
+                <span class="gusmap-flow-step">PM Backlog</span><span class="gusmap-flow-arrow">→</span>
+                <span class="gusmap-flow-step">Ready for POD</span><span class="gusmap-flow-arrow">→</span>
+                <span class="gusmap-flow-step">Prototype</span><span class="gusmap-flow-arrow">→</span>
+                <span class="gusmap-flow-step gusmap-flow-lt">Alignment &amp; Inspection</span><span class="gusmap-flow-arrow">→</span>
+                <span class="gusmap-flow-step">Execution</span><span class="gusmap-flow-arrow">→</span>
+                <span class="gusmap-flow-step">Tech Readiness</span><span class="gusmap-flow-arrow">→</span>
+                <span class="gusmap-flow-step gusmap-flow-gtm">GTM/Driving Adoption</span><span class="gusmap-flow-arrow">→</span>
+                <span class="gusmap-flow-step">Final Inspection</span>
+              </div>
+              <div class="gusmap-tier-meta">
+                <span class="gusmap-tier-meta-item"><strong>LT Review:</strong> Required</span>
+                <span class="gusmap-tier-meta-sep">·</span>
+                <span class="gusmap-tier-meta-item"><strong>Duration:</strong> 1–3 months</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div><!-- end gusmap-body -->
+  </div><!-- end tab-gusmap -->
+
+  <!-- ═══ V2MOM Edit Drawer ════════════════════════════════════════════════ -->
+  <div id="v2mom-drawer-overlay" onclick="closeDrawer()"></div>
+  <div id="v2mom-drawer" role="dialog" aria-modal="true" aria-label="Edit Measure" onclick="event.stopPropagation()">
+    <div class="drawer-header">
+      <div class="drawer-header-text">
+        <div class="drawer-title" id="drawer-title"></div>
+        <div class="drawer-subtitle" id="drawer-subtitle"></div>
+        <div class="drawer-measure-name" id="drawer-measure-name"></div>
+      </div>
+      <button class="drawer-close-btn" onclick="closeDrawer()" aria-label="Close">
+        <svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="drawer-body">
+      <div id="drawer-active-quarter-section">
+        <div class="drawer-current-status">
+          <span class="drawer-field-label" id="drawer-active-q-current-label">Current Status</span>
+          <div class="drawer-status-display">
+            <span id="drawer-current-active-q" class="status-dot dot-lg"></span>
+            <span id="drawer-current-active-q-label" class="drawer-status-text"></span>
+          </div>
+        </div>
+        <div class="drawer-field">
+          <label class="drawer-field-label" id="drawer-active-q-update-label">Update Status</label>
+          <div id="drawer-status-picker" class="drawer-status-picker"></div>
+        </div>
+        <div class="drawer-field">
+          <label class="drawer-field-label" id="drawer-active-q-comment-label">Progress Comment</label>
+          <textarea id="drawer-active-comment" class="drawer-textarea" rows="4"
+            placeholder="What progress was made? Any blockers or highlights?"></textarea>
+        </div>
+      </div>
+      <div class="drawer-quarters" id="drawer-future-quarters"></div>
+      <div id="drawer-prior-accordion" class="drawer-prior-accordion" style="display:none">
+        <button class="drawer-prior-toggle" onclick="togglePriorQuarters()"
+          aria-expanded="false" id="drawer-prior-toggle-btn">
+          <svg class="prior-chevron" viewBox="0 0 16 16" fill="currentColor" width="14" height="14">
+            <path fill-rule="evenodd" d="M4.22 6.22a.75.75 0 011.06 0L8 8.94l2.72-2.72a.75.75 0 111.06 1.06l-3.25 3.25a.75.75 0 01-1.06 0L4.22 7.28a.75.75 0 010-1.06z"/>
+          </svg>
+          <span id="drawer-prior-toggle-label">Prior Quarters</span>
+        </button>
+        <div id="drawer-prior-content" class="drawer-prior-content" style="display:none"></div>
+      </div>
+      <div class="drawer-footer">
+        <button class="drawer-cancel-btn" onclick="closeDrawer()">Cancel</button>
+        <button class="drawer-save-btn" id="drawer-save-btn" onclick="saveDrawer()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ MODAL: Import V2MOM ═══════════════════════════════════════════════ -->
+  <div id="v2mom-import-modal" class="stp-overlay" style="display:none" onclick="if(event.target===this)closeImportModal()">
+    <div class="stp-modal">
+      <div class="stp-modal-header">
+        <span class="stp-modal-title">Import V2MOM from XLSX</span>
+        <button class="stp-modal-close" onclick="closeImportModal()" aria-label="Close">&times;</button>
+      </div>
+      <div class="stp-modal-body">
+        <p style="margin:0 0 12px;color:var(--text-secondary,#6b7280);font-size:0.875rem">Download your V2MOM Google Sheet as an Excel file (File → Download → Microsoft Excel .xlsx), then drop it here.</p>
+        <div id="import-drop-zone" class="import-drop-zone">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="40" height="40" style="opacity:0.4"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <p style="margin:8px 0 4px;font-weight:500;font-size:0.875rem">Drop .xlsx file here</p>
+          <p style="margin:0;font-size:0.75rem;opacity:0.6">or <label style="color:#3b5fc0;cursor:pointer;text-decoration:underline">browse<input type="file" accept=".xlsx" id="import-file-input" style="display:none"></label></p>
+        </div>
+        <div id="import-parse-error" style="display:none;margin-top:12px;padding:10px 14px;border-radius:6px;background:#fef2f2;color:#dc2626;font-size:0.8125rem"></div>
+      </div>
+      <div class="stp-modal-footer">
+        <button class="stp-btn-secondary" onclick="closeImportModal()">Cancel</button>
+        <button class="stp-btn-primary" id="import-confirm-btn" style="display:none">Replace V2MOM</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ MODAL: Preview Accomplishments ════════════════════════════════════ -->
+  <div id="v2mom-preview-modal" class="stp-overlay" style="display:none" onclick="if(event.target===this)closePreviewModal()">
+    <div class="stp-modal stp-modal--wide">
+      <div class="stp-modal-header">
+        <span class="stp-modal-title">Preview Accomplishments (Dry Run)</span>
+        <button class="stp-modal-close" onclick="closePreviewModal()" aria-label="Close">&times;</button>
+      </div>
+      <div class="stp-modal-body" id="preview-modal-body">
+        <p style="color:#6b7280;font-size:0.875rem">Preview functionality coming soon.</p>
+      </div>
+      <div class="stp-modal-footer">
+        <button class="stp-btn-secondary" onclick="closePreviewModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ MODAL: Close Quarter ══════════════════════════════════════════════ -->
+  <div id="v2mom-close-quarter-modal" class="stp-backdrop" style="display:none" onclick="if(event.target===this)closeCloseQuarterModal()">
+    <div class="stp-modal" role="dialog" aria-modal="true">
+      <div class="stp-modal-header">
+        <span class="stp-modal-title">Close Quarter</span>
+        <button class="stp-modal-close" onclick="closeCloseQuarterModal()" aria-label="Close">&times;</button>
+      </div>
+      <div class="stp-modal-body">
+        <p style="margin:0 0 16px;color:#6b7280;font-size:0.875rem" id="cq-desc">This will archive the current quarter's statuses and comments.</p>
+        <div class="stp-field">
+          <label class="stp-label" for="cq-quarter-select">Quarter to close</label>
+          <select id="cq-quarter-select" class="stp-select">
+            <option value="q1">Q1</option>
+            <option value="q2">Q2</option>
+            <option value="q3">Q3</option>
+            <option value="q4">Q4</option>
+          </select>
+        </div>
+        <div id="cq-error" style="display:none;margin-top:12px;padding:10px 14px;border-radius:6px;background:#fef2f2;color:#dc2626;font-size:0.8125rem"></div>
+      </div>
+      <div class="stp-modal-footer">
+        <button class="stp-btn-secondary" onclick="closeCloseQuarterModal()">Cancel</button>
+        <button class="stp-btn-primary" id="cq-confirm-btn" onclick="confirmCloseQuarter()">Close Quarter</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast container -->
+  <div id="toast-container"></div>
+
+</div>
+
+<script src="js/app.js"></script>
+<script src="js/execution.js"></script>
+<script>
+// Inline snake — 3 segments, 3 Q-curves around Phase 1 card
+function drawGusmapSnake() {
+  var svg = document.getElementById('gusmap-snake-svg');
+  if (!svg) return;
+  var body = svg.parentElement;
+  var bodyRect = body.getBoundingClientRect();
+
+  var b0 = document.querySelector('.gusmap-bubble-0');
+  var b1 = document.querySelector('.gusmap-bubble-1');
+  var b2 = document.querySelector('.gusmap-bubble-2');
+  var b3 = document.querySelector('.gusmap-bubble-3');
+  if (!b0 || !b1 || !b2 || !b3) return;
+
+  function centre(el) {
+    var r = el.getBoundingClientRect();
+    return { x: r.left - bodyRect.left + r.width/2, y: r.top - bodyRect.top + r.height/2 };
+  }
+
+  var b0c = centre(b0), b1c = centre(b1), b2c = centre(b2), b3c = centre(b3);
+
+  var card1 = document.querySelector('.gusmap-row-1 .gusmap-cards-row .gusmap-phase-card:last-child');
+  if (!card1) return;
+  var c1r = card1.getBoundingClientRect();
+
+  var PAD = 8, R = 12;
+  var right  = c1r.right  - bodyRect.left + PAD;
+  var bottom = c1r.bottom - bodyRect.top  + PAD;
+
+  var d = [
+    // Seg 1: Phase 0 → Phase 1 (simple horizontal)
+    'M ' + b0c.x + ' ' + b0c.y,
+    'L ' + b1c.x + ' ' + b1c.y,
+
+    // Seg 2: Phase 1 → Phase 2 (wrap around Phase 1 card, 3 Q-curves)
+    'M ' + b1c.x + ' ' + b1c.y,
+    'L ' + (right - R) + ' ' + b1c.y,
+    'Q ' + right + ' ' + b1c.y + ' ' + right + ' ' + (b1c.y + R),
+    'L ' + right + ' ' + (bottom - R),
+    'Q ' + right + ' ' + bottom + ' ' + (right - R) + ' ' + bottom,
+    'L ' + (b2c.x + R) + ' ' + bottom,
+    'Q ' + b2c.x + ' ' + bottom + ' ' + b2c.x + ' ' + (bottom + R),
+    'L ' + b2c.x + ' ' + b2c.y,
+
+    // Seg 3: Phase 2 → Phase 3 (simple horizontal)
+    'M ' + b2c.x + ' ' + b2c.y,
+    'L ' + b3c.x + ' ' + b3c.y,
+  ].join(' ');
+
+  svg.innerHTML = '<path d="' + d + '" fill="none" stroke="#d1d5db" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+  svg.style.height = (bodyRect.height + 40) + 'px';
+}
+window.drawGusmapSnake = drawGusmapSnake;
+</script>
+</body>
+</html>
